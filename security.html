@@ -56,10 +56,13 @@
             are no external APIs, third-party trackers, or off-platform storage systems.
           </li>
           <li>
-            <strong>Access Control &amp; Least Privilege:</strong> All Jira and Confluence REST API
-            calls execute via <code>api.asUser()</code> (never <code>asApp()</code>), strictly
-            honoring the signed-in user's permissions. Only the minimum required scopes are
-            declared for each product (listed in our <a href="privacy.html">Privacy Policy</a>).
+            <strong>Access Control &amp; Least Privilege:</strong> All interactive UI requests to
+            Jira and Confluence REST APIs execute via <code>api.asUser()</code>, strictly honoring
+            the signed-in user's permissions. In ChangeGuard, background Jira workflow validators
+            and issue triggers perform read-only issue lookups via <code>api.asApp()</code> as
+            required by Atlassian Forge when no interactive user session is present. Only the
+            minimum required scopes are declared for each product (listed in our
+            <a href="privacy.html">Privacy Policy</a>).
           </li>
           <li>
             <strong>Data Protection &amp; Tenant Isolation:</strong> App configuration, review

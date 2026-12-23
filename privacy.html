@@ -46,8 +46,10 @@
         <p>
           ChangeGuard Labs operates zero external application servers, databases, or third-party
           analytics trackers. None of our four <code>manifest.yml</code> files declare any
-          <code>permissions.external</code> domains. All Jira and Confluence API calls execute via
-          <code>api.asUser()</code> so customer access controls are strictly enforced per user.
+          <code>permissions.external</code> domains. All interactive Jira and Confluence API calls
+          execute via <code>api.asUser()</code> so customer access controls are strictly enforced
+          per user; ChangeGuard's background Jira workflow validator and issue trigger perform
+          read-only issue lookups via <code>api.asApp()</code> as required by Atlassian Forge.
         </p>
 
         <h2>2. Declared Forge Scopes by Product</h2>
