@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Privacy Policy — ChangeGuard Labs</title>
+    <meta
+      name="description"
+      content="Zero-egress privacy and data processing policy for all ChangeGuard Labs Atlassian Forge apps."
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a class="brand" href="index.html">
+          <img src="assets/changeguard-logo.png" alt="ChangeGuard Labs logo" width="32" height="32" />
+          <span>ChangeGuard Labs</span>
+        </a>
+        <nav class="nav" aria-label="Primary navigation">
+          <a href="index.html">Products</a>
+          <a aria-current="page" href="privacy.html">Privacy</a>
+          <a href="security.html">Security</a>
+          <a href="eula.html">EULA</a>
+          <a href="support.html">Support</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content" class="container">
+      <article class="doc-article">
+        <h1>Privacy Policy &amp; Zero-Egress Data Processing Statement</h1>
+        <p><strong>Publisher:</strong> ChangeGuard Labs</p>
+        <p><strong>Covered Apps:</strong> ChangeGuard, WikiSweep, AuditSnap, and PermGuard</p>
+        <p><strong>Last Updated:</strong> December 23, 2026</p>
+
+        <div class="notice">
+          <strong>Runs on Atlassian Guarantee:</strong> All ChangeGuard Labs apps run exclusively on
+          Atlassian Forge serverless infrastructure (<code>nodejs22.x</code>) and store app state
+          solely inside tenant-isolated Atlassian Forge Hosted Storage (<code>@forge/kvs</code>).
+          Zero customer Jira or Confluence data ever leaves Atlassian's cloud boundary.
+        </div>
+
+        <h2>1. Zero External Data Egress</h2>
+        <p>
+          ChangeGuard Labs operates zero external application servers, databases, or third-party
+          analytics trackers. None of our four <code>manifest.yml</code> files declare any
+          <code>permissions.external</code> domains. All Jira and Confluence API calls execute via
+          <code>api.asUser()</code> so customer access controls are strictly enforced per user.
+        </p>
+
+        <h2>2. Declared Forge Scopes by Product</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Platform</th>
+                <th>Declared Scopes</th>
+                <th>Data Stored in Forge KVS</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><a href="apps/changeguard.html"><strong>ChangeGuard</strong></a></td>
+                <td>Jira Cloud &amp; JSM</td>
+                <td>
+                  <code>read:jira-work</code>, <code>read:jira-user</code>,
+                  <code>storage:app</code>
+                </td>
+                <td>SoD policies, approval fingerprints, and hash-chained audit ledger entries.</td>
+              </tr>
+              <tr>
+                <td><a href="apps/wikisweep.html"><strong>WikiSweep</strong></a></td>
+                <td>Confluence Cloud</td>
+                <td>
+                  <code>read:page:confluence</code>, <code>write:page:confluence</code>,
+                  <code>read:space:confluence</code>,
+                  <code>read:confluence-content.summary</code>,
+                  <code>write:confluence-content</code>, <code>storage:app</code>
+                </td>
+                <td>Cleanup thresholds, owner review / “Verified Fresh” states, and archival activity log.</td>
+              </tr>
+              <tr>
+                <td><a href="apps/auditsnap.html"><strong>AuditSnap</strong></a></td>
+                <td>Jira Cloud &amp; JSM</td>
+                <td>
+                  <code>read:jira-work</code>, <code>read:jira-user</code>,
+                  <code>manage:jira-configuration</code>, <code>storage:app</code>
+                </td>
+                <td>Export custody ledger records and SHA-256 evidence pack fingerprints.</td>
+              </tr>
+              <tr>
+                <td><a href="apps/permguard.html"><strong>PermGuard</strong></a></td>
+                <td>Jira Cloud</td>
+                <td>
+                  <code>read:jira-work</code>, <code>read:jira-user</code>,
+                  <code>manage:jira-configuration</code>, <code>storage:app</code>
+                </td>
+                <td>Whitelist/audit rule settings and historical permission scan score snapshots.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>3. Data Processing &amp; Exports</h2>
+        <p>
+          Issue histories, Confluence page bodies, and permission schemes are analyzed on demand in
+          memory inside Atlassian Forge runtime functions and are never sent to ChangeGuard Labs.
+          When a user chooses to download an HTML/PDF, CSV, or JSON report, the file is delivered
+          directly to the user's browser session.
+        </p>
+
+        <h2>4. Data Residency, Retention &amp; Uninstall</h2>
+        <p>
+          Data residency aligns natively with your Atlassian Cloud tenant. Uninstalling any
+          ChangeGuard Labs app immediately revokes its API access and schedules tenant storage
+          removal according to Atlassian Forge platform lifecycle policies.
+        </p>
+
+        <h2>5. Privacy Contact</h2>
+        <p>
+          For privacy questions or data handling inquiries, contact ChangeGuard Labs at
+          <a href="mailto:markspancer2018@gmail.com">markspancer2018@gmail.com</a>. For security
+          controls and vulnerability reporting, see our <a href="security.html">Security Policy</a>.
+        </p>
+      </article>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <span>© 2026 ChangeGuard Labs — Built 100% on Atlassian Forge.</span>
+        <div class="footer-links">
+          <a href="index.html">Products</a>
+          <a href="security.html">Security</a>
+          <a href="eula.html">EULA</a>
+          <a href="support.html">Support</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

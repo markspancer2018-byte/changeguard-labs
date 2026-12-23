@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AuditSnap Documentation — ChangeGuard Labs</title>
+    <meta
+      name="description"
+      content="Administrator and auditor guide for AuditSnap: Compliance & Audit Exporter for Jira Cloud and Jira Service Management."
+    />
+    <link rel="stylesheet" href="../styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a class="brand" href="../index.html">
+          <img src="../assets/changeguard-logo.png" alt="ChangeGuard Labs logo" width="32" height="32" />
+          <span>ChangeGuard Labs</span>
+        </a>
+        <nav class="nav" aria-label="Primary navigation">
+          <a href="../index.html">Products</a>
+          <a href="../privacy.html">Privacy</a>
+          <a href="../security.html">Security</a>
+          <a href="../eula.html">EULA</a>
+          <a href="../support.html">Support</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content" class="container">
+      <article class="doc-article">
+        <p class="breadcrumb"><a href="../index.html">Products</a> / AuditSnap</p>
+        <div class="doc-hero">
+          <img src="../assets/auditsnap-logo.png" alt="AuditSnap logo" width="60" height="60" />
+          <div>
+            <h1>AuditSnap: Compliance &amp; Audit Exporter</h1>
+            <p class="doc-meta">Jira Cloud &amp; Jira Service Management · 100% Runs on Atlassian Forge</p>
+          </div>
+        </div>
+        <p>
+          Produce 1-click immutable exports of Jira issue changelogs and Jira Admin audit logs with
+          SHA-256 verification and readable delta-diff formatting.
+        </p>
+
+        <h2>1. Where to Find AuditSnap in Jira Cloud</h2>
+        <ul>
+          <li><strong>Global Page:</strong> Apps → <em>AuditSnap Compliance Exporter</em> (cross-project exports).</li>
+          <li><strong>Jira Admin Settings:</strong> Apps → <em>AuditSnap Audit Exporter</em>.</li>
+          <li><strong>Project Sidebar:</strong> Open any Jira project → <em>AuditSnap Export</em> (locked to that project).</li>
+        </ul>
+
+        <h2>2. Generating a 1-Click Audit Export</h2>
+        <ol>
+          <li>Choose the target <strong>Project Scope</strong> (single project or All Accessible Projects).</li>
+          <li>Select a <strong>Date Window</strong> (<code>7d</code>, <code>30d</code>, <code>90d</code>, <code>365d</code>, or custom dates).</li>
+          <li>Choose <strong>Change Scope</strong>: <em>Status Transitions Only</em>, <em>Status, Assignee &amp; Security</em>, or <em>All Field Changes</em>.</li>
+          <li>Optionally enter a <strong>Custom JQL</strong> filter and enable <strong>Jira Admin &amp; Permission Audit Log</strong> (requires Jira Administrator permission).</li>
+          <li>Click <strong>Generate Immutable Audit Export</strong>, then download HTML/PDF, CSV, or Verifiable JSON.</li>
+        </ol>
+
+        <h2>3. Delta-Diff Formatting &amp; Lossless JSON</h2>
+        <p>
+          Long comma-separated membership changes inside Jira Admin audit events are automatically
+          summarized as concise delta diffs in HTML/PDF and CSV views, while the original
+          <code>rawChangedValues</code> remain preserved inside the Verifiable JSON manifest.
+        </p>
+
+        <h2>4. SHA-256 Integrity &amp; Custody Ledger</h2>
+        <p>
+          AuditSnap hashes the canonical JSON payload of the exported evidence pack with SHA-256 and
+          logs every export in Atlassian Forge Hosted Storage (<code>@forge/kvs</code>) under the
+          <strong>Export Custody Ledger</strong> tab.
+        </p>
+
+        <h2>5. Declared Forge Scopes</h2>
+        <ul>
+          <li><code>read:jira-work</code> — Read issues, changelogs, and projects for audit export generation.</li>
+          <li><code>read:jira-user</code> — Resolve user display metadata for audit event attribution.</li>
+          <li><code>manage:jira-configuration</code> — Read Jira Admin audit log records when enabled by a Jira Administrator.</li>
+          <li><code>storage:app</code> — Persist export custody ledger entries and SHA-256 fingerprints in Forge KVS.</li>
+        </ul>
+      </article>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <span>© 2026 ChangeGuard Labs — Built 100% on Atlassian Forge.</span>
+        <div class="footer-links">
+          <a href="../index.html">Products</a>
+          <a href="../privacy.html">Privacy</a>
+          <a href="../security.html">Security</a>
+          <a href="../eula.html">EULA</a>
+          <a href="../support.html">Support</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

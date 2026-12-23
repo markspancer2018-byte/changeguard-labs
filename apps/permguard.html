@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PermGuard Documentation — ChangeGuard Labs</title>
+    <meta
+      name="description"
+      content="Administrator guide for PermGuard: Permission & Config Auditor for Jira Cloud."
+    />
+    <link rel="stylesheet" href="../styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a class="brand" href="../index.html">
+          <img src="../assets/changeguard-logo.png" alt="ChangeGuard Labs logo" width="32" height="32" />
+          <span>ChangeGuard Labs</span>
+        </a>
+        <nav class="nav" aria-label="Primary navigation">
+          <a href="../index.html">Products</a>
+          <a href="../privacy.html">Privacy</a>
+          <a href="../security.html">Security</a>
+          <a href="../eula.html">EULA</a>
+          <a href="../support.html">Support</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content" class="container">
+      <article class="doc-article">
+        <p class="breadcrumb"><a href="../index.html">Products</a> / PermGuard</p>
+        <div class="doc-hero">
+          <img src="../assets/permguard-logo.png" alt="PermGuard logo" width="60" height="60" />
+          <div>
+            <h1>PermGuard: Permission &amp; Config Auditor</h1>
+            <p class="doc-meta">Jira Cloud · 100% Runs on Atlassian Forge</p>
+          </div>
+        </div>
+        <p>
+          Identify overbroad Jira permissions, public exposure, inactive role members, and orphaned
+          configuration objects with repeatable hygiene scans and drift history.
+        </p>
+
+        <h2>1. Where to Open PermGuard in Jira Cloud</h2>
+        <ul>
+          <li><strong>Global Page:</strong> Apps → <em>PermGuard Permission Auditor</em> (site-wide or single-project scans).</li>
+          <li><strong>Jira Admin Settings:</strong> Apps → <em>PermGuard Security Auditor</em>.</li>
+          <li><strong>Project Sidebar:</strong> Open any Jira project → <em>PermGuard Project Audit</em>.</li>
+        </ul>
+
+        <h2>2. Security &amp; Hygiene Checks</h2>
+        <ul>
+          <li><strong>CRITICAL (<code>PUBLIC_ACCESS</code>):</strong> Permission schemes granting <code>Anyone</code> anonymous access.</li>
+          <li><strong>CRITICAL / HIGH (<code>OVERBROAD_PERMISSION</code>):</strong> <code>applicationRole</code> (“Any logged-in user”) or default groups granted Admin, Delete, Browse, or Edit permissions.</li>
+          <li><strong>HIGH (<code>INACTIVE_USER</code>):</strong> Deactivated Jira accounts still assigned to project roles.</li>
+          <li><strong>HIGH / MEDIUM (<code>ROLE_SPRAWL</code>):</strong> Broad groups or excessive direct users in the <em>Administrators</em> role.</li>
+          <li><strong>MEDIUM / LOW (<code>ORPHANED_CONFIG</code>):</strong> Unused permission schemes (0 projects) and unlocked custom fields (0 screens / no usage info).</li>
+        </ul>
+
+        <h2>3. Drift History &amp; Whitelisting</h2>
+        <p>
+          Configure intentional public scheme exceptions and group thresholds in the
+          <strong>Audit Rules &amp; Whitelist</strong> tab. Every scan logs a score snapshot in
+          <strong>Drift &amp; Scan History</strong> inside Forge KVS and supports 1-click HTML/PDF and
+          CSV exports.
+        </p>
+
+        <h2>4. Declared Forge Scopes</h2>
+        <ul>
+          <li><code>read:jira-work</code> — Read projects and associated metadata for audit scope.</li>
+          <li><code>read:jira-user</code> — Check account active status for project role assignments.</li>
+          <li><code>manage:jira-configuration</code> — Inspect permission schemes, project roles, and custom field configurations.</li>
+          <li><code>storage:app</code> — Persist whitelist rules, thresholds, and scan score snapshots in Forge KVS.</li>
+        </ul>
+      </article>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <span>© 2026 ChangeGuard Labs — Built 100% on Atlassian Forge.</span>
+        <div class="footer-links">
+          <a href="../index.html">Products</a>
+          <a href="../privacy.html">Privacy</a>
+          <a href="../security.html">Security</a>
+          <a href="../eula.html">EULA</a>
+          <a href="../support.html">Support</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
