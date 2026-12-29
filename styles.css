@@ -503,9 +503,75 @@ code {
   gap: 12px;
 }
 
+.guide-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.guide-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+  color: inherit;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.guide-card:hover {
+  border-color: #c1c7d0;
+  box-shadow: var(--shadow-md);
+  text-decoration: none;
+}
+
+.guide-card h3 {
+  margin: 0;
+  font-size: 16.5px;
+  color: var(--brand-dark);
+}
+
+.guide-card p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.faq-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 18px;
+}
+
+.faq-item summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--text-primary);
+  list-style-position: outside;
+}
+
+.faq-item p {
+  margin: 10px 0 0;
+  font-size: 14.5px;
+  color: var(--text-secondary);
+}
+
 @media (max-width: 820px) {
   .product-grid,
-  .grid-3 {
+  .grid-3,
+  .guide-grid {
     grid-template-columns: 1fr;
   }
 }

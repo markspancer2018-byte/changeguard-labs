@@ -6,9 +6,106 @@
     <title>ChangeGuard Labs — Atlassian Cloud Compliance, Audit &amp; Hygiene Apps</title>
     <meta
       name="description"
-      content="ChangeGuard Labs builds 100% Runs on Atlassian Forge apps for Jira Cloud and Confluence Cloud compliance, auditing, permissions governance, and workspace hygiene."
+      content="ChangeGuard Labs builds 100% Runs on Atlassian Forge apps for Jira Cloud, JSM, and Confluence Cloud compliance, auditing, permissions governance, and workspace hygiene."
     />
+    <link rel="canonical" href="https://changeguardlabs.digital/" />
+    <link rel="icon" type="image/png" href="assets/changeguard-logo.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ChangeGuard Labs" />
+    <meta property="og:url" content="https://changeguardlabs.digital/" />
+    <meta property="og:title" content="ChangeGuard Labs — Atlassian Cloud Compliance, Audit &amp; Hygiene Apps" />
+    <meta property="og:description" content="4 zero-egress Runs on Atlassian Forge apps for Jira Cloud, JSM &amp; Confluence Cloud: ChangeGuard (SoD), WikiSweep (cleanup), AuditSnap (exports), PermGuard (permissions)." />
+    <meta property="og:image" content="https://changeguardlabs.digital/assets/changeguard-logo.png" />
+    <meta name="twitter:card" content="summary" />
     <link rel="stylesheet" href="styles.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "name": "ChangeGuard Labs",
+            "url": "https://changeguardlabs.digital/",
+            "logo": "https://changeguardlabs.digital/assets/changeguard-logo.png",
+            "email": "support@changeguardlabs.digital",
+            "description": "Atlassian Marketplace Partner building 100% Runs on Atlassian Forge apps with zero external servers and zero data egress for Jira Cloud, JSM, and Confluence Cloud."
+          },
+          {
+            "@type": "SoftwareApplication",
+            "name": "ChangeGuard: SoD & Audit Evidence Pack",
+            "applicationCategory": "BusinessApplication",
+            "operatingSystem": "Atlassian Jira Cloud, Jira Service Management",
+            "url": "https://changeguardlabs.digital/apps/changeguard.html",
+            "installUrl": "https://marketplace.atlassian.com/apps/1884276637/changeguard-sod-audit-evidence-pack",
+            "sameAs": ["https://marketplace.atlassian.com/apps/1884276637/changeguard-sod-audit-evidence-pack"],
+            "description": "Enforces Segregation of Duties (Separation of Duties / SoD) on Jira release transitions, blocks self-approval, detects post-approval edits via SHA-256, and exports SOC 2 CC8.1, ISO 27001 A.8.32, DORA & SOX ITGC evidence packs.",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD", "description": "Free for sites up to 10 users; 30-day free trial for larger teams." }
+          },
+          {
+            "@type": "SoftwareApplication",
+            "name": "WikiSweep: Stale & Orphan Page Cleaner",
+            "applicationCategory": "BusinessApplication",
+            "operatingSystem": "Atlassian Confluence Cloud",
+            "url": "https://changeguardlabs.digital/apps/wikisweep.html",
+            "installUrl": "https://marketplace.atlassian.com/apps/540141637/wikisweep-stale-orphan-page-cleaner",
+            "sameAs": ["https://marketplace.atlassian.com/apps/540141637/wikisweep-stale-orphan-page-cleaner"],
+            "description": "Scans Confluence Cloud spaces (including Standard plan) for stale pages, orphans, empty stubs, and broken internal links with Verified Fresh review workflows and safe asUser() archival.",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD", "description": "Free for sites up to 10 users; 30-day free trial for larger teams." }
+          },
+          {
+            "@type": "SoftwareApplication",
+            "name": "AuditSnap: Compliance & Audit Exporter",
+            "applicationCategory": "BusinessApplication",
+            "operatingSystem": "Atlassian Jira Cloud, Jira Service Management",
+            "url": "https://changeguardlabs.digital/apps/auditsnap.html",
+            "installUrl": "https://marketplace.atlassian.com/apps/2865832217/auditsnap-compliance-audit-exporter",
+            "sameAs": ["https://marketplace.atlassian.com/apps/2865832217/auditsnap-compliance-audit-exporter"],
+            "description": "1-click immutable exports of Jira issue changelogs (including Sprint & Fix Version history) and Jira Admin audit logs with SHA-256 digests, readable delta-diffs, and an Export Custody Ledger.",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD", "description": "Free for sites up to 10 users; 30-day free trial for larger teams." }
+          },
+          {
+            "@type": "SoftwareApplication",
+            "name": "PermGuard: Permission & Config Auditor",
+            "applicationCategory": "BusinessApplication",
+            "operatingSystem": "Atlassian Jira Cloud, Jira Service Management",
+            "url": "https://changeguardlabs.digital/apps/permguard.html",
+            "installUrl": "https://marketplace.atlassian.com/apps/1408003709/permguard-permission-config-auditor",
+            "sameAs": ["https://marketplace.atlassian.com/apps/1408003709/permguard-permission-config-auditor"],
+            "description": "Read-only Jira permission scheme and configuration auditor detecting public Anyone exposure, overbroad grants, deactivated users in project roles, admin role sprawl, and orphaned schemes.",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD", "description": "Free for sites up to 10 users; 30-day free trial for larger teams." }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Do ChangeGuard Labs apps send Jira or Confluence data to external servers?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. All four apps are 100% Runs on Atlassian Forge apps (nodejs22.x) with zero external servers, zero third-party databases, and zero permissions.external egress domains. All app data stays in tenant-isolated Forge Hosted Storage (@forge/kvs)."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Are ChangeGuard Labs apps free for small teams?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. All four apps are distributed via Paid via Atlassian and are free forever ($0) for sites up to 10 users, with a 30-day free trial for larger organizations."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Which Atlassian compliance and hygiene problems do the 4 apps solve?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "ChangeGuard enforces Segregation of Duties and blocks self-approval on Jira releases; AuditSnap exports immutable issue changelogs and Admin audit logs beyond Jira's 180-day window; PermGuard audits permission schemes for public access and inactive role members; WikiSweep finds stale, orphaned, and broken-link pages on Confluence Standard."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -224,6 +321,49 @@
               Storage (<code>@forge/kvs</code>), encrypted and isolated per customer tenant.
             </p>
           </article>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="guides-heading">
+        <h2 id="guides-heading">Compliance &amp; Admin Guides</h2>
+        <p class="section-lead">
+          Practical guides for passing audits, cleaning Confluence Standard, and governing Jira Cloud permissions.
+        </p>
+        <div class="guide-grid">
+          <a class="guide-card" href="guides/jira-segregation-of-duties-soc2.html">
+            <h3>Enforce SoD &amp; Block Self-Approval in Jira Cloud</h3>
+            <p>SOC 2 CC8.1, ISO 27001 A.8.32, EU DORA &amp; SOX ITGC workflow gates and SHA-256 evidence packs.</p>
+          </a>
+          <a class="guide-card" href="guides/confluence-stale-orphan-pages-standard.html">
+            <h3>Clean Stale &amp; Orphan Pages on Confluence Standard</h3>
+            <p>Why Automation’s “inactive page” branch misses viewed docs and how to track Verified Freshness.</p>
+          </a>
+          <a class="guide-card" href="guides/jira-audit-log-export-180-days.html">
+            <h3>Export Jira Changelogs &amp; Audit Logs Beyond 180 Days</h3>
+            <p>Preserve Sprint, Fix Version, and Admin Audit Log history with SHA-256 digests and delta-diffs.</p>
+          </a>
+          <a class="guide-card" href="guides/jira-permission-scheme-audit.html">
+            <h3>Audit Jira Permission Schemes &amp; Inactive Role Members</h3>
+            <p>Spot public access, overbroad grants, role sprawl, and orphaned schemes with drift tracking.</p>
+          </a>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">Frequently Asked Questions</h2>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>Do ChangeGuard Labs apps send Jira or Confluence data to external servers?</summary>
+            <p>No. All four apps are 100% Runs on Atlassian Forge apps (<code>nodejs22.x</code>) with zero external servers, zero third-party databases, and zero <code>permissions.external</code> domains.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Are ChangeGuard Labs apps free for small teams?</summary>
+            <p>Yes. All four apps are free forever ($0) for Atlassian Cloud sites up to 10 users, with a 30-day free trial for larger organizations via Paid via Atlassian.</p>
+          </details>
+          <details class="faq-item">
+            <summary>How do I choose between ChangeGuard, AuditSnap, PermGuard, and WikiSweep?</summary>
+            <p>Use <strong>ChangeGuard</strong> to block self-approval and prove SoD on releases; <strong>AuditSnap</strong> to export historical changelogs and Admin audit logs beyond 180 days; <strong>PermGuard</strong> to audit Jira permissions and inactive users; and <strong>WikiSweep</strong> to find and archive stale or orphaned Confluence pages.</p>
+          </details>
         </div>
       </section>
 

@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>How to Find Stale &amp; Orphan Pages on Confluence Standard (Without Premium)</title>
+    <meta
+      name="description"
+      content="Practical guide to finding outdated zombie pages, unlinked orphans, empty stubs, and broken internal links on Confluence Cloud Standard—including why Automation's 'inactive page' branch misses stale docs that still get views."
+    />
+    <link rel="canonical" href="https://changeguardlabs.digital/guides/confluence-stale-orphan-pages-standard.html" />
+    <link rel="icon" type="image/png" href="../assets/wikisweep-logo.png" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="ChangeGuard Labs" />
+    <meta property="og:url" content="https://changeguardlabs.digital/guides/confluence-stale-orphan-pages-standard.html" />
+    <meta property="og:title" content="How to Find Stale &amp; Orphan Pages on Confluence Standard (Without Premium)" />
+    <meta property="og:description" content="Catch outdated Confluence pages even when employees still view them, detect orphans &amp; broken links, and coordinate safe owner reviews without upgrading to Premium." />
+    <meta property="og:image" content="https://changeguardlabs.digital/assets/wikisweep-logo.png" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="stylesheet" href="../styles.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Article",
+            "headline": "How to Find Stale & Orphan Pages on Confluence Standard (Without Premium)",
+            "description": "How Confluence Cloud Standard teams find outdated pages, unlinked orphans, empty stubs, and broken internal links—and avoid the Automation 'inactive page' views trap.",
+            "datePublished": "2026-12-29",
+            "dateModified": "2026-12-29",
+            "author": {
+              "@type": "Organization",
+              "name": "ChangeGuard Labs",
+              "url": "https://changeguardlabs.digital/"
+            },
+            "publisher": {
+              "@type": "Organization",
+              "name": "ChangeGuard Labs",
+              "url": "https://changeguardlabs.digital/",
+              "logo": {
+                "@type": "ImageObject",
+                "url": "https://changeguardlabs.digital/assets/changeguard-logo.png"
+              }
+            },
+            "mainEntityOfPage": "https://changeguardlabs.digital/guides/confluence-stale-orphan-pages-standard.html"
+          },
+          {
+            "@type": "SoftwareApplication",
+            "name": "WikiSweep: Stale & Orphan Page Cleaner",
+            "applicationCategory": "BusinessApplication",
+            "operatingSystem": "Atlassian Confluence Cloud",
+            "url": "https://changeguardlabs.digital/apps/wikisweep.html",
+            "installUrl": "https://marketplace.atlassian.com/apps/540141637/wikisweep-stale-orphan-page-cleaner",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD",
+              "description": "Free for sites up to 10 users; 30-day free trial for larger sites via Atlassian Marketplace."
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Does Confluence Automation's 'for each inactive page' branch count page views?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. According to Atlassian's Confluence Cloud Automation documentation, page views count as activity—alongside creates, updates, moves, comments, and attachments. That means an outdated runbook that people still open and read will never be flagged as inactive."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can you find stale and orphan pages on Confluence Standard without upgrading to Premium?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Built-in Content Manager bulk hygiene tools require Confluence Premium or Enterprise. On Confluence Standard, teams can run CQL queries like lastModified < now(\"-180d\") for basic date checks, or install a Runs on Atlassian Forge app like WikiSweep to detect stale pages, orphans, empty stubs, and broken links in one scan."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How can page owners confirm a Confluence page is still accurate without editing it?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "WikiSweep provides a Verified Fresh action in both the scanner and the page byline that resets the page's effective freshness clock inside Forge storage (@forge/kvs) without creating dummy page versions or notification noise."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a class="brand" href="../index.html">
+          <img src="../assets/changeguard-logo.png" alt="ChangeGuard Labs logo" width="32" height="32" />
+          <span>ChangeGuard Labs</span>
+        </a>
+        <nav class="nav" aria-label="Primary navigation">
+          <a href="../index.html">Products</a>
+          <a href="../privacy.html">Privacy</a>
+          <a href="../security.html">Security</a>
+          <a href="../eula.html">EULA</a>
+          <a href="../support.html">Support</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content" class="container">
+      <article class="doc-article">
+        <p class="breadcrumb"><a href="../index.html">Products</a> / <a href="../apps/wikisweep.html">WikiSweep</a> / Guide</p>
+        <h1>How to Find Stale &amp; Orphan Pages on Confluence Standard (Without Premium)</h1>
+        <p class="doc-meta">Updated December 29, 2026 · Confluence Cloud Standard, Premium &amp; Enterprise · Knowledge Base Hygiene</p>
+        <p>
+          Over time, Confluence spaces accumulate outdated runbooks, abandoned project drafts,
+          unlinked orphan pages, and broken internal links—degrading search quality and polluting
+          AI answers. On <strong>Confluence Standard</strong>, built-in Content Manager bulk tools
+          are unavailable because they are gated behind Premium and Enterprise plans.
+        </p>
+
+        <h2>1. The Hidden Trap in Confluence Automation’s “Inactive Page” Branch</h2>
+        <p>
+          Many teams try building a monthly Confluence Automation rule using
+          <code>Branch rule / for each inactive page</code> (“No activity within the last 6 months”).
+          According to Atlassian’s documentation, <strong>page views count as activity</strong>—alongside
+          edits, creates, moves, comments, and attachments. That means a dangerously outdated policy
+          or runbook that employees keep opening to read will <em>never</em> be flagged as inactive,
+          even if nobody has updated or verified it in years.
+        </p>
+
+        <h2>2. Lightweight Native Workaround (CQL)</h2>
+        <p>
+          To check raw edit age natively without counting views, you can run a CQL search in
+          Confluence:
+        </p>
+        <p><code>space = "YOURKEY" AND type = page AND lastModified &lt; now("-180d")</code></p>
+        <p>
+          This surfaces old edit timestamps quickly, though it still cannot detect unlinked orphan
+          pages, empty stub drafts, broken internal links, or separate human “verified fresh”
+          sign-offs from noisy edit history.
+        </p>
+
+        <h2>3. Complete Space Hygiene on Confluence Standard (Zero Data Egress)</h2>
+        <div class="notice">
+          <strong>Recommended App:</strong>
+          <a href="https://marketplace.atlassian.com/apps/540141637/wikisweep-stale-orphan-page-cleaner" target="_blank" rel="noopener noreferrer"><strong>WikiSweep: Stale &amp; Orphan Page Cleaner</strong></a>
+          is a 100% <strong>Runs on Atlassian</strong> Forge app that works on Confluence Standard,
+          Premium, and Enterprise. It calculates a Space Hygiene Score, flags stale pages strictly by
+          content freshness (plus orphans, empty stubs, and broken internal links), lets owners
+          click <strong>Verified Fresh</strong> without dummy page edits, exports PDF/CSV reports,
+          and archives pages natively via <code>api.asUser()</code>. Free for up to 10 users.
+        </div>
+
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://marketplace.atlassian.com/apps/540141637/wikisweep-stale-orphan-page-cleaner" target="_blank" rel="noopener noreferrer">Install WikiSweep on Marketplace ↗</a>
+          <a class="btn" href="../apps/wikisweep.html">Setup Documentation</a>
+        </div>
+
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>Does Confluence Automation’s “for each inactive page” branch count page views?</summary>
+            <p>Yes. Page views reset inactivity alongside edits, moves, comments, and attachments. Outdated docs that teammates continue to open will not be caught by that branch.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Can I run WikiSweep on Confluence Standard without Premium?</summary>
+            <p>Yes. WikiSweep works on Confluence Standard, Premium, and Enterprise without requiring Content Manager or any external servers.</p>
+          </details>
+          <details class="faq-item">
+            <summary>How does “Verified Fresh” avoid noisy edit history?</summary>
+            <p>WikiSweep stores owner review and freshness confirmations inside tenant-isolated Forge Hosted Storage (<code>@forge/kvs</code>), resetting the effective freshness clock without publishing dummy Confluence page versions.</p>
+          </details>
+        </div>
+      </article>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <span>© 2026 ChangeGuard Labs — Built 100% on Atlassian Forge.</span>
+        <div class="footer-links">
+          <a href="../index.html">Products</a>
+          <a href="../privacy.html">Privacy</a>
+          <a href="../security.html">Security</a>
+          <a href="../eula.html">EULA</a>
+          <a href="../support.html">Support</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

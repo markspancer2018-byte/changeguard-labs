@@ -1,0 +1,58 @@
+# ChangeGuard Labs
+
+> Atlassian Marketplace Partner building 100% **Runs on Atlassian** Forge apps (`nodejs22.x`) for Jira Cloud, Jira Service Management (JSM), and Confluence Cloud — focused on Segregation of Duties (SoD), audit evidence exports, permission hygiene, and stale documentation cleanup. Zero external servers, zero third-party databases, zero external data egress (`permissions.external` is empty on all four apps), and free forever for sites up to 10 users.
+
+- **Website:** https://changeguardlabs.digital/
+- **Support & Security Email:** support@changeguardlabs.digital
+- **Support SLA:** Commercial & Trial: 1 business day (Mon–Fri, 09:00–18:00 GMT+2); Free Tier (1–10 users): 2 business days; Security Disclosures: within 24 hours.
+- **Pricing Model (All 4 Apps):** Paid via Atlassian — **Free ($0) for sites up to 10 users**, plus a **30-day free trial** for larger teams.
+- **Architecture:** 100% Atlassian Forge (`nodejs22.x`), tenant-isolated Forge Hosted Storage (`@forge/kvs`). All interactive UI requests run via `api.asUser()`. In ChangeGuard, background Jira workflow validators and issue triggers perform read-only issue lookups via `api.asApp()` as required by Forge when no interactive user session exists.
+
+## Published Marketplace Apps (4 / 4 Public)
+
+### 1. ChangeGuard: SoD & Audit Evidence Pack (Jira Cloud & JSM)
+- **Marketplace:** https://marketplace.atlassian.com/apps/1884276637/changeguard-sod-audit-evidence-pack
+- **Docs:** https://changeguardlabs.digital/apps/changeguard.html
+- **Guide:** https://changeguardlabs.digital/guides/jira-segregation-of-duties-soc2.html
+- **Problem Solved:** Enforces Segregation of Duties (Separation of Duties / SoD) directly on Jira release workflow transitions and produces tamper-evident, auditor-ready evidence packs for SOC 2 CC8.1, ISO/IEC 27001 A.8.32, EU DORA Art. 9(4), and SOX ITGC.
+- **Key Features:** Blocks issue creators and assignees from self-approving releases (`jira:workflowValidator`); detects post-approval tampering of summary, description, fixVersions, and labels via SHA-256 content fingerprinting; supports `emergency-hotfix` bypass with mandatory post-hoc independent sign-off; exports HTML/Print PDF, formula-safe CSV, and verifiable JSON manifests with a SHA-256 hash-chained ledger (`prevHash -> entryHash`). Workflow validator fails open if a production license lapses so releases are never unexpectedly blocked.
+- **Declared Forge Scopes:** `read:jira-work`, `read:jira-user`, `storage:app`
+
+### 2. WikiSweep: Stale & Orphan Page Cleaner (Confluence Cloud)
+- **Marketplace:** https://marketplace.atlassian.com/apps/540141637/wikisweep-stale-orphan-page-cleaner
+- **Docs:** https://changeguardlabs.digital/apps/wikisweep.html
+- **Guide:** https://changeguardlabs.digital/guides/confluence-stale-orphan-pages-standard.html
+- **Problem Solved:** Helps Confluence Cloud teams — including **Confluence Standard** (which lacks Premium Content Manager) — identify and safely archive stale zombie pages, unlinked orphan pages, empty stubs, and broken internal links. Unlike Confluence Automation's "inactive page" branch (which treats page views as activity and misses outdated pages that people still open), WikiSweep evaluates content freshness directly.
+- **Key Features:** Space Hygiene Score KPI; global view, space view, and page-level `WikiSweep Freshness` byline; owner review workflow with grace periods; **Verified Fresh** button that resets the freshness clock in Forge KVS without creating noisy edit versions; safe `api.asUser()` native Confluence archival; HTML/Print PDF and formula-safe CSV hygiene reports.
+- **Declared Forge Scopes:** `read:space:confluence`, `read:page:confluence`, `read:confluence-content.summary`, `write:page:confluence`, `write:confluence-content`, `storage:app`
+
+### 3. AuditSnap: Compliance & Audit Exporter (Jira Cloud & JSM)
+- **Marketplace:** https://marketplace.atlassian.com/apps/2865832217/auditsnap-compliance-audit-exporter
+- **Docs:** https://changeguardlabs.digital/apps/auditsnap.html
+- **Guide:** https://changeguardlabs.digital/guides/jira-audit-log-export-180-days.html
+- **Problem Solved:** Solves Jira Cloud's 180-day Admin Audit Log retention limit and manual screenshot-based evidence gathering by generating 1-click, immutable exports of Jira issue changelogs and Jira Admin audit logs with cryptographic SHA-256 verification.
+- **Key Features:** Global, Jira Admin, and Project-scoped export views; date windows (`7d`, `30d`, `90d`, `365d`, or custom); Change Scope presets (*Status Transitions Only*, *Status, Assignee & Security*, *All Field Changes* including `Sprint` and `Fix Version` history); custom JQL filtering; optional Jira Admin & Permission Audit Log export; readable `+added / -removed` delta-diff formatting for long membership lists (preserving lossless `rawChangedValues` in verifiable JSON); SHA-256 Export Custody Ledger in Forge KVS.
+- **Declared Forge Scopes:** `read:jira-work`, `read:jira-user`, `manage:jira-configuration`, `storage:app`
+
+### 4. PermGuard: Permission & Config Auditor (Jira Cloud & JSM)
+- **Marketplace:** https://marketplace.atlassian.com/apps/1408003709/permguard-permission-config-auditor
+- **Docs:** https://changeguardlabs.digital/apps/permguard.html
+- **Guide:** https://changeguardlabs.digital/guides/jira-permission-scheme-audit.html
+- **Problem Solved:** Automates read-only security and configuration hygiene audits across Jira Cloud and JSM permission schemes, project roles, and custom fields to eliminate public exposure, overbroad access, deactivated role members, and scheme sprawl.
+- **Key Features:** Global, Admin, and Project audit views; flags `PUBLIC_ACCESS` (anonymous `Anyone` grants), `OVERBROAD_PERMISSION` (`applicationRole` / default groups), `INACTIVE_USER` (deactivated accounts remaining in project roles), `ROLE_SPRAWL` (broad/excessive Administrators), and `ORPHANED_CONFIG` (unused permission schemes and custom fields); custom whitelist exceptions and thresholds; Security Score drift history in Forge KVS; HTML/Print PDF and formula-safe CSV exports.
+- **Declared Forge Scopes:** `read:jira-work`, `read:jira-user`, `manage:jira-configuration`, `storage:app`
+
+## Compliance & Admin Guides
+
+- [How to Enforce Segregation of Duties (SoD) & Prevent Self-Approval in Jira Cloud](https://changeguardlabs.digital/guides/jira-segregation-of-duties-soc2.html)
+- [How to Find Stale & Orphan Pages on Confluence Standard (Without Premium)](https://changeguardlabs.digital/guides/confluence-stale-orphan-pages-standard.html)
+- [How to Export Jira Issue Changelogs & Admin Audit Logs Beyond 180 Days](https://changeguardlabs.digital/guides/jira-audit-log-export-180-days.html)
+- [How to Audit Jira Permission Schemes, Public Access & Inactive Role Members](https://changeguardlabs.digital/guides/jira-permission-scheme-audit.html)
+
+## Governance, Legal & Support Pages
+
+- [Home](https://changeguardlabs.digital/): Portfolio overview, shared zero-egress guarantees, guides, and FAQs.
+- [Partner Security Policy](https://changeguardlabs.digital/security.html): Security controls, vulnerability management SLAs, and 5-stage incident response.
+- [Privacy Policy](https://changeguardlabs.digital/privacy.html): Zero-egress data processing statement and declared Forge scopes table.
+- [Support & SLA](https://changeguardlabs.digital/support.html): Response times, support contact, and documentation index.
+- [EULA](https://changeguardlabs.digital/eula.html): Unified End User License Agreement for all ChangeGuard Labs apps.

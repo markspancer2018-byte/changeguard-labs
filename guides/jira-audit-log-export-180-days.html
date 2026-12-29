@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>How to Export Jira Issue Changelogs &amp; Admin Audit Logs Beyond 180 Days</title>
+    <meta
+      name="description"
+      content="How to stay ahead of Jira Cloud's 180-day Admin Audit Log retention limit and export historical Sprint, Fix Version, status, and permission changes with SHA-256 verification and readable delta-diffs."
+    />
+    <link rel="canonical" href="https://changeguardlabs.digital/guides/jira-audit-log-export-180-days.html" />
+    <link rel="icon" type="image/png" href="../assets/auditsnap-logo.png" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="ChangeGuard Labs" />
+    <meta property="og:url" content="https://changeguardlabs.digital/guides/jira-audit-log-export-180-days.html" />
+    <meta property="og:title" content="How to Export Jira Issue Changelogs &amp; Admin Audit Logs Beyond 180 Days" />
+    <meta property="og:description" content="Beat Jira Cloud's 180-day audit log cutoff with 1-click SHA-256 sealed PDF, CSV, and JSON exports plus readable membership delta-diffs." />
+    <meta property="og:image" content="https://changeguardlabs.digital/assets/auditsnap-logo.png" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="stylesheet" href="../styles.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Article",
+            "headline": "How to Export Jira Issue Changelogs & Admin Audit Logs Beyond 180 Days",
+            "description": "Practical approach to retaining Jira Cloud Admin Audit Logs beyond the 180-day cap and exporting historical issue field transitions (Sprint, Fix Version, Status, Assignee) for auditors.",
+            "datePublished": "2026-12-29",
+            "dateModified": "2026-12-29",
+            "author": {
+              "@type": "Organization",
+              "name": "ChangeGuard Labs",
+              "url": "https://changeguardlabs.digital/"
+            },
+            "publisher": {
+              "@type": "Organization",
+              "name": "ChangeGuard Labs",
+              "url": "https://changeguardlabs.digital/",
+              "logo": {
+                "@type": "ImageObject",
+                "url": "https://changeguardlabs.digital/assets/changeguard-logo.png"
+              }
+            },
+            "mainEntityOfPage": "https://changeguardlabs.digital/guides/jira-audit-log-export-180-days.html"
+          },
+          {
+            "@type": "SoftwareApplication",
+            "name": "AuditSnap: Compliance & Audit Exporter",
+            "applicationCategory": "BusinessApplication",
+            "operatingSystem": "Atlassian Jira Cloud, Jira Service Management",
+            "url": "https://changeguardlabs.digital/apps/auditsnap.html",
+            "installUrl": "https://marketplace.atlassian.com/apps/2865832217/auditsnap-compliance-audit-exporter",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD",
+              "description": "Free for sites up to 10 users; 30-day free trial for larger sites via Atlassian Marketplace."
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "How long does Jira Cloud retain Admin Audit Log records?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Jira Cloud caps Admin Audit Log retention at a rolling 180-day window. For annual SOC 2 Type II or ISO 27001 audits covering 8 to 12 months back, teams need periodic snapshots archived externally before older records expire."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does standard Jira CSV export include Sprint and Fix Version change history?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. Built-in Jira CSV exports only output current field values. Extracting historical from -> to transitions with timestamps requires calling POST /rest/api/3/search/jql with expand=changelog or using an audit exporter app like AuditSnap."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How does AuditSnap handle raw UUID membership lists in Jira Admin audit events?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "AuditSnap formats long comma-separated membership lists into concise +added / -removed delta-diffs in HTML/PDF and CSV reports while preserving lossless rawChangedValues inside the SHA-256 verifiable JSON manifest."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a class="brand" href="../index.html">
+          <img src="../assets/changeguard-logo.png" alt="ChangeGuard Labs logo" width="32" height="32" />
+          <span>ChangeGuard Labs</span>
+        </a>
+        <nav class="nav" aria-label="Primary navigation">
+          <a href="../index.html">Products</a>
+          <a href="../privacy.html">Privacy</a>
+          <a href="../security.html">Security</a>
+          <a href="../eula.html">EULA</a>
+          <a href="../support.html">Support</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content" class="container">
+      <article class="doc-article">
+        <p class="breadcrumb"><a href="../index.html">Products</a> / <a href="../apps/auditsnap.html">AuditSnap</a> / Guide</p>
+        <h1>How to Export Jira Issue Changelogs &amp; Admin Audit Logs Beyond 180 Days</h1>
+        <p class="doc-meta">Updated December 29, 2026 · Jira Cloud &amp; JSM · Audit Retention &amp; Changelog Exports</p>
+        <p>
+          Two recurring blind spots trip up Jira Cloud compliance teams during annual audits:
+          <strong>Jira’s rolling 180-day Admin Audit Log retention cap</strong>, and the fact that
+          standard Jira CSV exports show only <strong>current field values</strong>—not the full
+          history of <code>Status</code>, <code>Assignee</code>, <code>Sprint</code>, or
+          <code>Fix Version</code> transitions.
+        </p>
+
+        <h2>1. Native REST API Approach</h2>
+        <ul>
+          <li><strong>Issue Changelogs:</strong> Call <code>POST /rest/api/3/search/jql</code> with <code>"expand": "changelog"</code> and parse <code>changelog.histories[].items[]</code> to reconstruct exact <code>fromString → toString</code> transitions with timestamps.</li>
+          <li><strong>Admin Audit Log Snapshots:</strong> Poll <code>GET /rest/api/3/auditing/record?from=...&amp;to=...</code> on a fixed 90-day schedule so events are archived well before the 180-day window drops them.</li>
+          <li><strong>Integrity &amp; Readability:</strong> Archive both a human-readable PDF/CSV for auditors and canonical JSON plus a SHA-256 checksum. Convert huge comma-separated account ID lists into <code>+added / -removed</code> delta-diffs while keeping raw values intact.</li>
+        </ul>
+
+        <h2>2. 1-Click Immutable Exports on Atlassian Forge</h2>
+        <div class="notice">
+          <strong>Recommended App:</strong>
+          <a href="https://marketplace.atlassian.com/apps/2865832217/auditsnap-compliance-audit-exporter" target="_blank" rel="noopener noreferrer"><strong>AuditSnap: Compliance &amp; Audit Exporter</strong></a>
+          runs 100% on Atlassian Forge (zero external servers, zero egress). Filter by project,
+          date window (<code>7d</code>, <code>30d</code>, <code>90d</code>, <code>365d</code>, or
+          custom), change scope (including all historical field changes), and custom JQL—then
+          optionally bundle the Jira Admin Audit Log with readable delta-diffs into SHA-256 sealed
+          HTML/PDF, CSV, and verifiable JSON packs logged in the <strong>Export Custody Ledger</strong>.
+          Free for up to 10 users.
+        </div>
+
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://marketplace.atlassian.com/apps/2865832217/auditsnap-compliance-audit-exporter" target="_blank" rel="noopener noreferrer">Install AuditSnap on Marketplace ↗</a>
+          <a class="btn" href="../apps/auditsnap.html">Setup Documentation</a>
+        </div>
+
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>How long does Jira Cloud keep Admin Audit Log records?</summary>
+            <p>Jira Cloud keeps Admin Audit Log records for a rolling 180-day window. Scheduling 90-day snapshots ensures permission and admin changes remain available for annual SOC 2 and ISO 27001 audits.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Can AuditSnap export historical Sprint and Fix Version changes?</summary>
+            <p>Yes. Choose the <em>All Field Changes</em> scope (with an optional custom JQL filter) to export every historical <code>from → to</code> transition and timestamp into CSV, HTML/PDF, or JSON.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Does AuditSnap preserve the original raw audit values?</summary>
+            <p>Yes. Readable delta-diffs are shown in HTML/PDF and CSV for auditor convenience, while the original <code>rawChangedValues</code> are preserved verbatim inside the verifiable JSON export.</p>
+          </details>
+        </div>
+      </article>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <span>© 2026 ChangeGuard Labs — Built 100% on Atlassian Forge.</span>
+        <div class="footer-links">
+          <a href="../index.html">Products</a>
+          <a href="../privacy.html">Privacy</a>
+          <a href="../security.html">Security</a>
+          <a href="../eula.html">EULA</a>
+          <a href="../support.html">Support</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

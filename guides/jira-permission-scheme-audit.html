@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>How to Audit Jira Cloud Permission Schemes, Public Access &amp; Inactive Users</title>
+    <meta
+      name="description"
+      content="Checklist and best practices for auditing Jira Cloud & JSM permission schemes, catching anonymous 'Anyone' exposure, overbroad grants, deactivated users in project roles, admin role sprawl, and orphaned schemes."
+    />
+    <link rel="canonical" href="https://changeguardlabs.digital/guides/jira-permission-scheme-audit.html" />
+    <link rel="icon" type="image/png" href="../assets/permguard-logo.png" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="ChangeGuard Labs" />
+    <meta property="og:url" content="https://changeguardlabs.digital/guides/jira-permission-scheme-audit.html" />
+    <meta property="og:title" content="How to Audit Jira Cloud Permission Schemes, Public Access &amp; Inactive Users" />
+    <meta property="og:description" content="Catch public exposure, overbroad applicationRole grants, inactive role members, and orphaned Jira configs with a read-only Runs on Atlassian Forge auditor." />
+    <meta property="og:image" content="https://changeguardlabs.digital/assets/permguard-logo.png" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="stylesheet" href="../styles.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Article",
+            "headline": "How to Audit Jira Cloud Permission Schemes, Public Access & Inactive Users",
+            "description": "Governance best practices and recurring audit checks for Jira Cloud and JSM permission schemes, project roles, inactive accounts, and configuration hygiene.",
+            "datePublished": "2026-12-29",
+            "dateModified": "2026-12-29",
+            "author": {
+              "@type": "Organization",
+              "name": "ChangeGuard Labs",
+              "url": "https://changeguardlabs.digital/"
+            },
+            "publisher": {
+              "@type": "Organization",
+              "name": "ChangeGuard Labs",
+              "url": "https://changeguardlabs.digital/",
+              "logo": {
+                "@type": "ImageObject",
+                "url": "https://changeguardlabs.digital/assets/changeguard-logo.png"
+              }
+            },
+            "mainEntityOfPage": "https://changeguardlabs.digital/guides/jira-permission-scheme-audit.html"
+          },
+          {
+            "@type": "SoftwareApplication",
+            "name": "PermGuard: Permission & Config Auditor",
+            "applicationCategory": "BusinessApplication",
+            "operatingSystem": "Atlassian Jira Cloud, Jira Service Management",
+            "url": "https://changeguardlabs.digital/apps/permguard.html",
+            "installUrl": "https://marketplace.atlassian.com/apps/1408003709/permguard-permission-config-auditor",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD",
+              "description": "Free for sites up to 10 users; 30-day free trial for larger sites via Atlassian Marketplace."
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "What are the highest-risk Jira Cloud permission misconfigurations to check during an audit?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "The top risks are permission schemes granting anonymous Anyone access (PUBLIC_ACCESS), overbroad applicationRole (Any logged-in user) grants for Admin/Delete/Browse/Edit permissions, deactivated user accounts still assigned to project roles, and excessive users or broad groups inside the Administrators role."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does PermGuard modify Jira permission schemes or project roles?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. PermGuard performs strictly read-only inspections via api.asUser() and stores only custom whitelist rules and Security Score drift snapshots inside tenant-isolated Atlassian Forge storage (@forge/kvs)."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a class="brand" href="../index.html">
+          <img src="../assets/changeguard-logo.png" alt="ChangeGuard Labs logo" width="32" height="32" />
+          <span>ChangeGuard Labs</span>
+        </a>
+        <nav class="nav" aria-label="Primary navigation">
+          <a href="../index.html">Products</a>
+          <a href="../privacy.html">Privacy</a>
+          <a href="../security.html">Security</a>
+          <a href="../eula.html">EULA</a>
+          <a href="../support.html">Support</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content" class="container">
+      <article class="doc-article">
+        <p class="breadcrumb"><a href="../index.html">Products</a> / <a href="../apps/permguard.html">PermGuard</a> / Guide</p>
+        <h1>How to Audit Jira Cloud Permission Schemes, Public Access &amp; Inactive Users</h1>
+        <p class="doc-meta">Updated December 29, 2026 · Jira Cloud &amp; JSM · Access Reviews &amp; Config Hygiene</p>
+        <p>
+          As Jira Cloud sites grow past 20–30 projects, one-off permission tweaks quietly introduce
+          security drift: public schemes left open after migrations, broad “Any logged-in user”
+          grants, former employees lingering in project roles, and unused configuration objects.
+        </p>
+
+        <h2>1. Governance Baseline (Stop Sprawl Early)</h2>
+        <ul>
+          <li>Standardize on 2–3 shared <strong>Permission Schemes</strong> (e.g., Standard Internal, Confidential, and JSM) and bind grants exclusively to <strong>Project Roles</strong> rather than direct users or groups.</li>
+          <li>Map IdP/Entra ID groups into project roles so offboarding automatically revokes access and project admins can delegate safely without full Jira Admin rights.</li>
+        </ul>
+
+        <h2>2. The 5 Quarterly Hygiene Checks Every Admin Should Run</h2>
+        <ol>
+          <li><strong>Public Exposure (<code>PUBLIC_ACCESS</code>):</strong> Permission schemes granting <code>Anyone</code> anonymous access.</li>
+          <li><strong>Overbroad Grants (<code>OVERBROAD_PERMISSION</code>):</strong> <code>applicationRole</code> (“Any logged-in user”) or default groups holding Admin, Delete, Browse, or Edit rights.</li>
+          <li><strong>Inactive Role Members (<code>INACTIVE_USER</code>):</strong> Deactivated Jira accounts still listed directly inside project roles.</li>
+          <li><strong>Admin Role Sprawl (<code>ROLE_SPRAWL</code>):</strong> Broad groups or too many direct users inside the <em>Administrators</em> role.</li>
+          <li><strong>Orphaned Config (<code>ORPHANED_CONFIG</code>):</strong> Unused permission schemes (0 projects) and unlocked custom fields (0 screens).</li>
+        </ol>
+
+        <h2>3. Automate Read-Only Scans on Atlassian Forge</h2>
+        <div class="notice">
+          <strong>Recommended App:</strong>
+          <a href="https://marketplace.atlassian.com/apps/1408003709/permguard-permission-config-auditor" target="_blank" rel="noopener noreferrer"><strong>PermGuard: Permission &amp; Config Auditor</strong></a>
+          runs 100% on Atlassian Forge (zero external servers, strictly read-only via
+          <code>api.asUser()</code>). It executes all 5 checks across Jira Cloud and JSM, supports
+          intentional public-scheme whitelists, logs Security Score drift snapshots in Forge KVS,
+          and exports HTML/PDF and CSV audit reports. Free for up to 10 users.
+        </div>
+
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://marketplace.atlassian.com/apps/1408003709/permguard-permission-config-auditor" target="_blank" rel="noopener noreferrer">Install PermGuard on Marketplace ↗</a>
+          <a class="btn" href="../apps/permguard.html">Setup Documentation</a>
+        </div>
+
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>Does PermGuard change any Jira permission schemes or roles?</summary>
+            <p>No. PermGuard is strictly read-only and executes inspections via <code>api.asUser()</code> inside your Atlassian Cloud tenant.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Can I exclude intentional public schemes from Critical findings?</summary>
+            <p>Yes. Configure whitelist exceptions and role-size thresholds under the <em>Audit Rules &amp; Whitelist</em> tab so known public portals do not trigger false alarms.</p>
+          </details>
+        </div>
+      </article>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <span>© 2026 ChangeGuard Labs — Built 100% on Atlassian Forge.</span>
+        <div class="footer-links">
+          <a href="../index.html">Products</a>
+          <a href="../privacy.html">Privacy</a>
+          <a href="../security.html">Security</a>
+          <a href="../eula.html">EULA</a>
+          <a href="../support.html">Support</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

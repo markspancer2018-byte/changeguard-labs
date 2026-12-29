@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>How to Enforce Segregation of Duties (SoD) &amp; Block Self-Approval in Jira Cloud</title>
+    <meta
+      name="description"
+      content="Practical guide to preventing self-approval, enforcing Segregation of Duties (Separation of Duties / SoD), detecting post-approval edits, and exporting SOC 2 CC8.1, ISO 27001 A.8.32, DORA, and SOX ITGC evidence from Jira Cloud."
+    />
+    <link rel="canonical" href="https://changeguardlabs.digital/guides/jira-segregation-of-duties-soc2.html" />
+    <link rel="icon" type="image/png" href="../assets/changeguard-logo.png" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="ChangeGuard Labs" />
+    <meta property="og:url" content="https://changeguardlabs.digital/guides/jira-segregation-of-duties-soc2.html" />
+    <meta property="og:title" content="How to Enforce Segregation of Duties (SoD) &amp; Block Self-Approval in Jira Cloud" />
+    <meta property="og:description" content="Block creator/assignee self-approval, catch silent post-approval edits with SHA-256 hashes, and export auditor-ready SOC 2 &amp; ISO 27001 evidence packs natively on Atlassian Forge." />
+    <meta property="og:image" content="https://changeguardlabs.digital/assets/changeguard-logo.png" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="stylesheet" href="../styles.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Article",
+            "headline": "How to Enforce Segregation of Duties (SoD) & Block Self-Approval in Jira Cloud",
+            "description": "Step-by-step guide to Segregation of Duties (Separation of Duties / SoD), anti-self-approval workflow gates, post-approval integrity verification, and audit evidence packs for SOC 2 CC8.1, ISO 27001 A.8.32, EU DORA, and SOX ITGC.",
+            "datePublished": "2026-12-29",
+            "dateModified": "2026-12-29",
+            "author": {
+              "@type": "Organization",
+              "name": "ChangeGuard Labs",
+              "url": "https://changeguardlabs.digital/"
+            },
+            "publisher": {
+              "@type": "Organization",
+              "name": "ChangeGuard Labs",
+              "url": "https://changeguardlabs.digital/",
+              "logo": {
+                "@type": "ImageObject",
+                "url": "https://changeguardlabs.digital/assets/changeguard-logo.png"
+              }
+            },
+            "mainEntityOfPage": "https://changeguardlabs.digital/guides/jira-segregation-of-duties-soc2.html"
+          },
+          {
+            "@type": "SoftwareApplication",
+            "name": "ChangeGuard: SoD & Audit Evidence Pack",
+            "applicationCategory": "BusinessApplication",
+            "operatingSystem": "Atlassian Jira Cloud, Jira Service Management",
+            "url": "https://changeguardlabs.digital/apps/changeguard.html",
+            "installUrl": "https://marketplace.atlassian.com/apps/1884276637/changeguard-sod-audit-evidence-pack",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD",
+              "description": "Free for sites up to 10 users; 30-day free trial for larger sites via Atlassian Marketplace."
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Can native Jira Cloud block a creator or assignee from approving their own release?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Native Jira Cloud permissions cannot dynamically compare the issue creator or assignee against the approver on the same ticket. Enforcing Creator != Approver and Assignee != Approver on release transitions typically requires a Forge workflow validator such as ChangeGuard: SoD & Audit Evidence Pack."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What must a Jira change management evidence pack include for SOC 2 CC8.1 and ISO 27001 A.8.32?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Auditors commonly request proof of Segregation of Duties (requester/implementer distinct from approver), timestamps showing approval occurred before release, evidence that key scope fields were not modified after approval, post-hoc sign-offs for emergency hotfixes, and an exportable tamper-evident report with cryptographic hashes."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does ChangeGuard send Jira data outside Atlassian Cloud?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. ChangeGuard is a 100% Runs on Atlassian Forge app with zero external servers, zero third-party databases, and zero external egress permissions. All policies and SHA-256 hash-chained ledger entries stay inside tenant-isolated Forge Hosted Storage (@forge/kvs)."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a class="brand" href="../index.html">
+          <img src="../assets/changeguard-logo.png" alt="ChangeGuard Labs logo" width="32" height="32" />
+          <span>ChangeGuard Labs</span>
+        </a>
+        <nav class="nav" aria-label="Primary navigation">
+          <a href="../index.html">Products</a>
+          <a href="../privacy.html">Privacy</a>
+          <a href="../security.html">Security</a>
+          <a href="../eula.html">EULA</a>
+          <a href="../support.html">Support</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content" class="container">
+      <article class="doc-article">
+        <p class="breadcrumb"><a href="../index.html">Products</a> / <a href="../apps/changeguard.html">ChangeGuard</a> / Guide</p>
+        <h1>How to Enforce Segregation of Duties (SoD) &amp; Block Self-Approval in Jira Cloud</h1>
+        <p class="doc-meta">Updated December 29, 2026 · SOC 2 CC8.1 · ISO/IEC 27001 A.8.32 · EU DORA · SOX ITGC</p>
+        <p>
+          Passing a change management audit in Jira Cloud or Jira Service Management (JSM) requires
+          proving two things on every sampled production release: <strong>enforcement at release time</strong>
+          (the person who wrote or owned the change could not self-approve it) and
+          <strong>tamper-evident evidence afterward</strong> (key ticket details were not silently
+          altered after approval).
+        </p>
+
+        <h2>1. Why Native Jira Permissions Fall Short</h2>
+        <ul>
+          <li><strong>No dynamic per-issue comparison:</strong> Native Jira workflow conditions can check whether a user belongs to a static group (for example, <code>Release Approvers</code>), but they cannot check whether that approver is also the issue's creator or assignee.</li>
+          <li><strong>Silent post-approval edits:</strong> Even after a ticket receives approval, someone can edit <code>summary</code>, <code>description</code>, <code>fixVersions</code>, or <code>labels</code> without triggering re-approval.</li>
+          <li><strong>Screenshot fatigue:</strong> During annual SOC 2 or ISO 27001 audits, teams often spend days taking manual ticket screenshots instead of exporting a single verifiable evidence pack.</li>
+        </ul>
+
+        <h2>2. Auditor Checklist for Change Management Evidence</h2>
+        <ol>
+          <li><strong>Segregation of Duties (Separation of Duties / SoD):</strong> Prove <code>Creator ≠ Approver</code> and <code>Assignee ≠ Approver</code> with blocked self-approval attempts recorded.</li>
+          <li><strong>Post-Approval Integrity:</strong> Compute a cryptographic hash (SHA-256) of key change fields at approval time and invalidate approval if any field changes before deployment.</li>
+          <li><strong>Emergency Hotfix Governance:</strong> Allow urgent incident fixes to proceed without stalling production, while flagging a mandatory post-hoc independent manager sign-off.</li>
+          <li><strong>Self-Contained Evidence Exports:</strong> Generate filtered PDF, CSV, and JSON packs with sequence-numbered, hash-chained audit records (<code>prevHash → entryHash</code>).</li>
+        </ol>
+
+        <h2>3. Implementing Automated SoD on Atlassian Forge (Zero Data Egress)</h2>
+        <p>
+          Because InfoSec reviewers routinely reject compliance apps that copy Jira data to external
+          servers, running directly on <strong>Atlassian Forge</strong> eliminates third-party data
+          residency risks.
+        </p>
+        <div class="notice">
+          <strong>Recommended App:</strong>
+          <a href="https://marketplace.atlassian.com/apps/1884276637/changeguard-sod-audit-evidence-pack" target="_blank" rel="noopener noreferrer"><strong>ChangeGuard: SoD &amp; Audit Evidence Pack</strong></a>
+          is a 100% <strong>Runs on Atlassian</strong> Forge app for Jira Cloud and JSM. It attaches
+          directly as a <code>jira:workflowValidator</code> to block self-approval, monitors
+          post-approval tampering with SHA-256 fingerprints, tracks emergency hotfix sign-offs, and
+          exports SOC 2 CC8.1, ISO 27001 A.8.32, DORA Art. 9(4), and SOX ITGC evidence packs in one
+          click. Free for teams up to 10 users (30-day free trial for larger sites).
+        </div>
+
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://marketplace.atlassian.com/apps/1884276637/changeguard-sod-audit-evidence-pack" target="_blank" rel="noopener noreferrer">Install ChangeGuard on Marketplace ↗</a>
+          <a class="btn" href="../apps/changeguard.html">Setup Documentation</a>
+        </div>
+
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>Can native Jira Cloud block a creator or assignee from approving their own release?</summary>
+            <p>Native Jira Cloud permissions cannot dynamically compare the issue creator or assignee against the approver on the same ticket. Enforcing <code>Creator ≠ Approver</code> and <code>Assignee ≠ Approver</code> on release transitions requires a Forge workflow validator such as ChangeGuard.</p>
+          </details>
+          <details class="faq-item">
+            <summary>What happens if a Jira ticket is edited after it is approved?</summary>
+            <p>ChangeGuard hashes key scope fields (<code>summary</code>, <code>description</code>, <code>fixVersions</code>, <code>labels</code>) with SHA-256 at approval time. Any subsequent edit automatically invalidates approval and logs a tamper event in the hash-chained ledger until re-approved.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Does ChangeGuard send Jira data outside Atlassian Cloud?</summary>
+            <p>No. ChangeGuard runs 100% on Atlassian Forge with zero external servers, zero external databases, and zero external egress permissions. All records remain inside your tenant's Forge Hosted Storage (<code>@forge/kvs</code>).</p>
+          </details>
+        </div>
+      </article>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <span>© 2026 ChangeGuard Labs — Built 100% on Atlassian Forge.</span>
+        <div class="footer-links">
+          <a href="../index.html">Products</a>
+          <a href="../privacy.html">Privacy</a>
+          <a href="../security.html">Security</a>
+          <a href="../eula.html">EULA</a>
+          <a href="../support.html">Support</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
